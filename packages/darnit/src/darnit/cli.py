@@ -778,6 +778,9 @@ def cmd_profiles(args: argparse.Namespace) -> int:
         return 0
 
     filter_impl = getattr(args, "impl", None)
+    if filter_impl and filter_impl not in impls:
+        logger.error(f"Unknown implementation '{filter_impl}'. Available: {', '.join(sorted(impls))}")
+        return 1
     found_any = False
 
     from darnit.config import load_effective_config_by_name
@@ -801,7 +804,10 @@ def cmd_profiles(args: argparse.Namespace) -> int:
             logger.info(f"  {profile_name:<25} {profile.description} ({ctrl_count} controls)")
 
     if not found_any:
-        logger.info("No audit profiles defined by any implementation.")
+        if filter_impl:
+            logger.info(f"No audit profiles defined by {filter_impl}.")
+        else:
+            logger.info("No audit profiles defined by any implementation.")
 
     return 0
 
